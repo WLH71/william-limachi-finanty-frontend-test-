@@ -200,12 +200,16 @@ class PokemonModel {
         abilities: data.abilities ? JSON.stringify(data.abilities) : null,
       };
 
+      const typesParam = updateData.types ?? '';
+      const statsParam = updateData.stats ?? '';
+      const abilitiesParam = updateData.abilities ?? '';
+
       const result = await pool.query(
         `SELECT update_pokemon(
           $1, $2, $3, $4, $5, $6, 
-          CASE WHEN $7 IS NOT NULL THEN $7::jsonb ELSE NULL END,
-          CASE WHEN $8 IS NOT NULL THEN $8::jsonb ELSE NULL END,
-          CASE WHEN $9 IS NOT NULL THEN $9::jsonb ELSE NULL END
+          CASE WHEN $7 = '' THEN NULL::jsonb ELSE $7::jsonb END,
+          CASE WHEN $8 = '' THEN NULL::jsonb ELSE $8::jsonb END,
+          CASE WHEN $9 = '' THEN NULL::jsonb ELSE $9::jsonb END
         ) as updated`,
         [
           id,
@@ -214,9 +218,9 @@ class PokemonModel {
           updateData.weight,
           updateData.base_experience,
           updateData.image_url,
-          updateData.types,
-          updateData.stats,
-          updateData.abilities,
+          typesParam,
+          statsParam,
+          abilitiesParam,
         ]
       );
 
@@ -227,7 +231,8 @@ class PokemonModel {
       return this.findById(id);
     } catch (error) {
       logger.error(`Error al actualizar Pokémon ${id} en BD`, error);
-      throw new Error('Error al actualizar Pokémon en la base de datos');
+      const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
+      throw new Error(`Error al actualizar Pokémon en la base de datos: ${errorMessage}`);
     }
   }
 

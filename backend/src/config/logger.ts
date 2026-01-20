@@ -16,8 +16,20 @@ export const logger = winston.createLogger({
       format: winston.format.combine(
         winston.format.colorize(),
         winston.format.printf(({ timestamp, level, message, ...meta }) => {
+          const safeStringify = (obj: any): string => {
+            try {
+              return JSON.stringify(obj, (key, value) => {
+                if (key === 'request' || key === 'response' || key === 'config' || key === 'agent') {
+                  return '[Circular]';
+                }
+                return value;
+              }, 2);
+            } catch (e) {
+              return String(obj);
+            }
+          };
           return `${timestamp} [${level}]: ${message} ${
-            Object.keys(meta).length ? JSON.stringify(meta, null, 2) : ''
+            Object.keys(meta).length ? safeStringify(meta) : ''
           }`;
         })
       ),

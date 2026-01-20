@@ -125,4 +125,118 @@ describe('Pokemon API', () => {
       expect(Array.isArray(body.data)).toBe(true);
     }, 10000);
   });
+
+  describe('PUT /api/items/:id', () => {
+    it('debería actualizar un Pokémon existente', async () => {
+      // Primero crear un Pokémon
+      const createResponse = await app.inject({
+        method: 'POST',
+        url: '/api/items',
+        payload: { name: 'pikachu' },
+      });
+
+      expect(createResponse.statusCode).toBe(201);
+      const createdBody = JSON.parse(createResponse.body);
+      const pokemonId = createdBody.data.id;
+
+      // Actualizar el Pokémon
+      const updateResponse = await app.inject({
+        method: 'PUT',
+        url: `/api/items/${pokemonId}`,
+        payload: {
+          name: 'pikachu-actualizado',
+          height: 5,
+          weight: 70,
+        },
+      });
+
+      expect(updateResponse.statusCode).toBe(200);
+      const updateBody = JSON.parse(updateResponse.body);
+      expect(updateBody.success).toBe(true);
+      expect(updateBody.data.name).toBe('pikachu-actualizado');
+      expect(updateBody.data.height).toBe(5);
+      expect(updateBody.data.weight).toBe(70);
+    }, 10000);
+
+    it('debería retornar 404 si el Pokémon no existe', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/items/999',
+        payload: {
+          name: 'test',
+        },
+      });
+
+      expect(response.statusCode).toBe(404);
+      const body = JSON.parse(response.body);
+      expect(body.success).toBe(false);
+    });
+
+    it('debería retornar 400 si el body está vacío', async () => {
+      // Primero crear un Pokémon
+      const createResponse = await app.inject({
+        method: 'POST',
+        url: '/api/items',
+        payload: { name: 'pikachu' },
+      });
+
+      const createdBody = JSON.parse(createResponse.body);
+      const pokemonId = createdBody.data.id;
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: `/api/items/${pokemonId}`,
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(400);
+      const body = JSON.parse(response.body);
+      expect(body.success).toBe(false);
+    }, 10000);
+  });
+
+  describe('DELETE /api/items/:id', () => {
+    it('debería eliminar un Pokémon existente', async () => {
+      // Primero crear un Pokémon
+      const createResponse = await app.inject({
+        method: 'POST',
+        url: '/api/items',
+        payload: { name: 'pikachu' },
+      });
+
+      expect(createResponse.statusCode).toBe(201);
+      const createdBody = JSON.parse(createResponse.body);
+      const pokemonId = createdBody.data.id;
+
+      // Eliminar el Pokémon
+      const deleteResponse = await app.inject({
+        method: 'DELETE',
+        url: `/api/items/${pokemonId}`,
+      });
+
+      expect(deleteResponse.statusCode).toBe(200);
+      const deleteBody = JSON.parse(deleteResponse.body);
+      expect(deleteBody.success).toBe(true);
+      expect(deleteBody.message).toContain('eliminado');
+
+      // Verificar que ya no existe
+      const getResponse = await app.inject({
+        method: 'GET',
+        url: `/api/items/${pokemonId}`,
+      });
+
+      expect(getResponse.statusCode).toBe(404);
+    }, 10000);
+
+    it('debería retornar 404 si el Pokémon no existe', async () => {
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/items/999',
+      });
+
+      expect(response.statusCode).toBe(404);
+      const body = JSON.parse(response.body);
+      expect(body.success).toBe(false);
+    });
+  });
 });
