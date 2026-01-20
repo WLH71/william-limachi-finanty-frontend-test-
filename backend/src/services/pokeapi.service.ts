@@ -79,7 +79,10 @@ class PokeApiService {
           throw new Error('Error en el servidor de PokéAPI. Intente más tarde.');
         }
       }
-      logger.error(`Error al obtener Pokémon ${idOrName}`, error);
+      logger.error(`Error al obtener Pokémon ${idOrName}`, {
+        message: error instanceof Error ? error.message : 'Error desconocido',
+        stack: error instanceof Error ? error.stack : undefined,
+      });
       throw new Error(`Error al obtener Pokémon: ${error instanceof Error ? error.message : 'Error desconocido'}`);
     }
   }
@@ -117,7 +120,10 @@ class PokeApiService {
           throw new Error('Error en el servidor de PokéAPI. Intente más tarde.');
         }
       }
-      logger.error('Error al obtener lista de Pokémon', error);
+      logger.error('Error al obtener lista de Pokémon', {
+        message: error instanceof Error ? error.message : 'Error desconocido',
+        stack: error instanceof Error ? error.stack : undefined,
+      });
       throw new Error(`Error al obtener lista de Pokémon: ${error instanceof Error ? error.message : 'Error desconocido'}`);
     }
   }
